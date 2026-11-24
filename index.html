@@ -370,6 +370,25 @@ function compute(inicioISO){
     r.hours = weeks.map(function(wk){ var t = 0; days.forEach(function(d, j){ if (d.week === wk.i && r.cells[j].v === "T") t++; }); return t * ht; });
     r.folgas = r.cells.filter(function(c){ return c.v === "F"; }).length;
     if (!r.r12) r.hours.forEach(function(h, k){ if (h > limite + 1e-6) alerts.push({ t:"red", s:3, n:weeks[k].startN, txt:"<b>" + esc(r.p.nome) + "</b> com " + fmtH(h) + " na semana " + weeks[k].label + " (limite " + limite + "h)." }); });
+    if (r.r12){
+      /* Decreto 13.173/2026: na 12x36 o limite é pela média semanal do mês */
+      var tot = 0; r.cells.forEach(function(c){ if (c.v === "T") tot += ht; });
+      r.media = days.length ? Math.round(tot / (days.length / 7) * 100) / 100 : 0;
+      if (r.media > limite + 1e-6) alerts.push({ t:"red", s:3, n:start, txt:"<b>" + esc(r.p.nome) + "</b> (12x36) com média de " + fmtH(r.media) + " por semana no período, acima de " + limite + "h. Pelo Decreto 13.173/2026, o excesso vira compensação ou hora extra, conforme a convenção." });
+      return;
+    }
+    /* Portaria MTE 2.041/2026: 2 folgas por semana; folga trabalhada é paga em dobro, salvo folga compensatória na mesma semana */
+    weeks.forEach(function(wk){
+      var nd = 0, nf = 0;
+      days.forEach(function(d, j){ if (d.week === wk.i){ nd++; if (r.cells[j].v === "F") nf++; } });
+      if (nd === 7 && nf < 2) alerts.push({ t:"red", s:3, n:wk.startN, txt:"<b>" + esc(r.p.nome) + "</b> com " + (nf === 1 ? "só 1 folga" : "nenhuma folga") + " na semana " + wk.label + ". A lei exige 2 folgas por semana: dê outra folga na mesma semana ou pague o dia em dobro." });
+    });
+    /* no máximo 6 dias seguidos de trabalho */
+    var seq = 0, ini = null;
+    days.forEach(function(d, j){
+      if (r.cells[j].v === "T"){ if (!seq) ini = d.n; seq++; if (seq === 7) alerts.push({ t:"red", s:3, n:d.n, txt:"<b>" + esc(r.p.nome) + "</b> trabalha 7 dias seguidos a partir de " + ddmm(ini) + ". O máximo são 6 dias seguidos sem folga." }); }
+      else seq = 0;
+    });
   });
   alerts.sort(function(a,b){ return (b.s - a.s) || (a.n - b.n); });
   return { domWeek:domWeek, horas12:horas12, start:start, end:end, b5:b5, offset:offset, horasTurno:horasTurno, days:days, weeks:weeks, rows:rows, alerts:alerts, cover:cover, funcs:funcs, offG:offG, offC:offC, shut:shut, limite:limite };
@@ -510,7 +529,7 @@ function renderEscala(){
   }
   if (ui.showAl){
     h += '<div class="alertbox">';
-    if (!M.alerts.length) h += '<p class="muted" style="margin:0">Nenhum alerta. Fim de semana coberto, folgas sem choque e horas dentro do limite.</p>';
+    if (!M.alerts.length) h += '<p class="muted" style="margin:0">Nenhum alerta. Fim de semana coberto, 2 folgas por semana, folgas sem choque e horas dentro do limite.</p>';
     else h += '<ul class="alerts">' + M.alerts.map(function(a){ return '<li class="' + a.t + '"><span>' + a.txt + '</span></li>'; }).join("") + '</ul>';
     h += '</div>';
   }
@@ -743,9 +762,12 @@ function renderConfig(){
     '<p><b>5x2:</b> segunda é folga fixa (restaurante fechado) e cada um tem mais 1 folga entre terça e sexta, em rodízio.</p>' +
     '<p><b>Fim de semana:</b> sábado e domingo ninguém folga, exceto o domingo das mulheres abaixo.</p>' +
     '<p><b>Mulheres (CLT art. 386):</b> quem trabalha aos domingos precisa folgar um domingo a cada 15 dias. Marque na aba Equipe e folgas, em "Domingo a cada 15 dias". Nessas semanas, o domingo substitui a folga de terça a sexta.</p><p><b>Garçons e cumins:</b> no máximo 1 de cada de folga no mesmo dia.</p>' +
-    '<p><b>12x36 (vigias):</b> plantão de ' + esc(t12().entrada) + ' às ' + esc(t12().saida) + ', dia sim, dia não, inclusive segunda, sábado, domingo e feriado. Fica fora do rodízio 5x2 e do limite semanal. Os dois vigias se alternam: quando um trabalha, o outro folga.</p>' +
-    '<p><b>Limite:</b> ' + M.limite + 'h por semana (EC 141/2026, até 15/12/2027). A partir de 16/12/2027, 40h e turnos de 8h.</p>' +
-    '<p><b>Atenção legal:</b> 8h24 por dia só vale com acordo ou convenção coletiva durante a transição. Confirme com o contador.</p></div></div>' +
+    '<p><b>12x36 (vigias):</b> plantão de ' + esc(t12().entrada) + ' às ' + esc(t12().saida) + ', dia sim, dia não, inclusive segunda, sábado, domingo e feriado. Fica fora do rodízio 5x2. O limite de ' + M.limite + 'h vale pela média semanal do mês (Decreto 13.173/2026); acima disso, compensação ou hora extra conforme a convenção. Os dois vigias se alternam: quando um trabalha, o outro folga.</p>' +
+    '<p><b>Folgas (Portaria MTE 2.041/2026):</b> 2 folgas por semana, cada uma de 24 horas seguidas, de preferência uma no domingo. No máximo 6 dias seguidos de trabalho. Quem trabalha no dia de folga recebe em dobro, a não ser que ganhe outra folga na mesma semana.</p>' +
+    '<p><b>Limite:</b> ' + M.limite + 'h por semana de 16/12/2026 a 15/12/2027 (EC 141/2026). A partir de 16/12/2027, 40h.</p>' +
+    '<p><b>Turno de 8h24:</b> sem acordo ou convenção coletiva até 15/12/2026, as 42h podem ser feitas em 5 dias de até 8h24, sem adicional sobre os 24 minutos, até 15/12/2027 (liminar do STF nas ADIs 8041 e 8042, de 12/11/2026, ainda sem julgamento final).</p>' +
+    '<p><b>Salário-hora (Decreto 13.173/2026):</b> divisor 210 a partir de 16/12/2026 e 200 a partir de 16/12/2027 (antes era 220). Vale para hora extra, adicional noturno e demais valores por hora. Salário mensal não muda.</p>' +
+    '<p><b>Convenção coletiva:</b> cláusulas de 44h ou de 1 folga por semana perdem efeito em 16/12/2026. Confirme com o contador e o SINTRAH/PE.</p></div></div>' +
     '<div class="panel"><h2>Mês da escala</h2><div class="formgrid">';
   h += '<div class="field"><label for="cfgInicio">Data inicial</label>' + (ed ? '<input type="date" id="cfgInicio" value="' + state.inicio + '">' : '<span class="ro">' + ddmmyyyy(M.start) + '</span>') + '<p class="hint">Troque todo mês (ex.: 16/01/2027). O fim, as semanas e o rodízio se ajustam sozinhos.</p></div>';
   h += '<div class="field"><label>Data final</label><span class="ro">' + ddmmyyyy(M.end) + '</span><p class="hint">Um mês depois, menos 1 dia.</p></div>';
@@ -764,7 +786,7 @@ function renderConfig(){
   h += '<div class="panel"><h2>Plantão 12x36</h2><div class="formgrid">';
   [["entrada","Entrada"],["saida","Saída"]].forEach(function(x){ h += '<div class="field"><label for="c12-' + x[0] + '">' + x[1] + '</label>' + (ed ? '<input type="time" id="c12-' + x[0] + '" data-turno12="' + x[0] + '" value="' + esc(t12()[x[0]]) + '">' : '<span class="ro">' + esc(t12()[x[0]]) + '</span>') + '</div>'; });
   h += '<div class="field"><label for="c12-intervalo">Intervalo (h)</label>' + (ed ? '<input type="number" id="c12-intervalo" data-turno12="intervalo" min="0" max="3" step="0.25" value="' + esc(t12().intervalo) + '">' : '<span class="ro">' + esc(t12().intervalo) + 'h</span>') + '</div>';
-  h += '<div class="field"><label>Horas por plantão</label><span class="ro">' + fmtH(M.horas12) + '</span><p class="hint">Quem está no 12x36: ' + (M.rows.filter(function(r){ return r.r12; }).map(function(r){ return esc(r.p.nome); }).join(", ") || "ninguém") + '. Para mudar, use a coluna Turno na aba Equipe e folgas.</p></div>';
+  h += '<div class="field"><label>Horas por plantão</label><span class="ro">' + fmtH(M.horas12) + '</span><p class="hint">Quem está no 12x36: ' + (M.rows.filter(function(r){ return r.r12; }).map(function(r){ return esc(r.p.nome) + ' (média ' + fmtH(r.media) + '/semana)'; }).join(", ") || "ninguém") + '. Para mudar, use a coluna Turno na aba Equipe e folgas.</p></div>';
   h += '</div></div>';
   h += '<div class="panel"><h2>Feriados (Recife/PE)</h2><p class="hint" style="margin:0 0 10px">Aparecem em destaque na escala. Quem trabalhar recebe em dobro ou folga compensatória. Se todos estiverem de folga no dia, a escala trata como restaurante fechado.</p><table class="list"><thead><tr><th>Data</th><th>Dia</th><th>Feriado</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>';
   state.feriados.forEach(function(f, i){
