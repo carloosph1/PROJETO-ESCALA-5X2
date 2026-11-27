@@ -127,6 +127,9 @@ td.c.ov::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5
 td.h{font-family:var(--f-mono);font-size:11.5px;padding:0 6px;white-space:nowrap}
 td.h.over{color:var(--red);font-weight:600;background:var(--red-soft)}
 td.h.zero{color:var(--muted)}
+td.fm{font-family:var(--f-mono);font-size:12px;font-weight:600;text-align:center;padding:0 8px;white-space:nowrap}
+td.fm.falta{background:#c62828;color:#fff}
+th.fmh{font-size:11px;line-height:1.15;padding:2px 6px;white-space:nowrap}
 th.hh{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);padding:0 6px;font-weight:400}
 .grid tbody tr:hover td.nm{color:var(--anil)}
 .grid tr.grp td{background:var(--bg);font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 10px 2px;height:auto;border-bottom:1px solid var(--line-strong)}
@@ -369,6 +372,11 @@ function compute(inicioISO){
     var ht = r.r12 ? horas12 : horasTurno;
     r.hours = weeks.map(function(wk){ var t = 0; days.forEach(function(d, j){ if (d.week === wk.i && r.cells[j].v === "T") t++; }); return t * ht; });
     r.folgas = r.cells.filter(function(c){ return c.v === "F"; }).length;
+    /* folgas de descanso no mês (feriado com o restaurante fechado não conta) */
+    r.folgasMes = r.cells.filter(function(c, j){ return c.v === "F" && !(shut[j] && days[j].wd !== 1); }).length;
+    r.minFolgas = days.length >= 29 ? 9 : 8;
+    r.faltaFolga = !r.r12 && r.folgasMes < r.minFolgas;
+    if (r.faltaFolga) alerts.push({ t:"red", s:3, n:start, txt:"<b>" + esc(r.p.nome) + "</b> com " + r.folgasMes + " folga" + (r.folgasMes === 1 ? "" : "s") + " no mês de " + days.length + " dias (" + ddmm(start) + " a " + ddmm(end) + "). O mínimo é " + r.minFolgas + ": coloque mais " + (r.minFolgas - r.folgasMes === 1 ? "uma folga" : (r.minFolgas - r.folgasMes) + " folgas") + " na semana." });
     if (!r.r12) r.hours.forEach(function(h, k){ if (h > limite + 1e-6) alerts.push({ t:"red", s:3, n:weeks[k].startN, txt:"<b>" + esc(r.p.nome) + "</b> com " + fmtH(h) + " na semana " + weeks[k].label + " (limite " + limite + "h)." }); });
     if (r.r12){
       /* Decreto 13.173/2026: na 12x36 o limite é pela média semanal do mês */
@@ -509,7 +517,7 @@ function renderEscala(){
   var rows = M.rows.filter(function(r){ return !ui.filtro || r.p.funcao === ui.filtro; });
   var opts = '<option value="">Todas as funções</option>' + M.funcs.map(function(f){ return '<option' + (ui.filtro === f ? " selected" : "") + '>' + esc(f) + '</option>'; }).join("");
   var nAl = M.alerts.filter(function(a){ return a.t !== "ochre"; }).length, nGrave = M.alerts.filter(function(a){ return a.t === "red"; }).length;
-  var cols = M.days.length + (ui.showHoras ? M.weeks.length + 1 : 0) + 1;
+  var cols = M.days.length + (ui.showHoras ? M.weeks.length : 0) + 2;
   var h = '';
   if (ui.editing) h += '<div class="editnote">Toque numa célula para marcar ou tirar a folga (atestado, troca entre colegas). O ponto no canto marca uma troca manual. ' + (STANDALONE ? 'Cada alteração é salva automaticamente neste navegador. Para atualizar o site para todos, use <b>Baixar index.html</b> e envie o arquivo para o repositório.' : 'As alterações só valem depois de <b>Salvar escala</b>.') + '</div>';
   h += '<div class="toolbar"><label for="filtroFn" class="sr">Função</label><select id="filtroFn" aria-label="Função">' + opts + '</select>' +
@@ -535,10 +543,11 @@ function renderEscala(){
   }
   h += '<div class="gridbox"><table class="grid' + (ui.editing ? " editing" : "") + '"><thead><tr><th class="nm" rowspan="2">Colaborador</th>';
   M.weeks.forEach(function(wk){ var span = M.days.filter(function(d){ return d.week === wk.i; }).length; if (span) h += '<th class="wkh wk" colspan="' + span + '">' + wk.label + '</th>'; });
-  if (ui.showHoras) h += '<th class="hh wk" colspan="' + (M.weeks.length + 1) + '" style="text-align:left">Horas por semana</th>';
+  if (ui.showHoras) h += '<th class="hh wk" colspan="' + M.weeks.length + '" style="text-align:left">Horas por semana</th>';
+  h += '<th class="hh fmh wk" rowspan="2" title="Mínimo de ' + (M.days.length >= 29 ? 9 : 8) + ' folgas em ' + M.days.length + ' dias. Vermelho = falta folga.">Folgas<br>no mês</th>';
   h += '</tr><tr>';
   M.days.forEach(function(d, j){ var wkc = (j === 0 || d.wd === 2) ? " wk" : ""; h += '<th class="d' + wkc + (d.fer ? " fer" : "") + (d.wd === 1 ? " monh" : "") + (d.iso === td ? " today" : "") + '" title="' + esc(d.fer ? d.fer : DIAS_LONGO[d.dn] + " " + ddmm(d.n)) + '"><span class="dw">' + d.dn.charAt(0) + '</span><span class="dn">' + new Date(d.n*864e5).getUTCDate() + '</span></th>'; });
-  if (ui.showHoras){ M.weeks.forEach(function(wk, k){ h += '<th class="hh' + (k === 0 ? " wk" : "") + '">S' + wk.i + '</th>'; }); h += '<th class="hh">Folgas</th>'; }
+  if (ui.showHoras){ M.weeks.forEach(function(wk, k){ h += '<th class="hh' + (k === 0 ? " wk" : "") + '">S' + wk.i + '</th>'; }); }
   h += '</tr></thead><tbody>';
   var lastF = null;
   rows.forEach(function(r){
@@ -549,8 +558,9 @@ function renderEscala(){
       h += '<td class="c ' + c.v + ' ' + c.cls.join(" ") + wkc + '" data-p="' + esc(r.p.id) + '" data-d="' + d.iso + '"' + (ui.editing && (d.wd !== 1 || r.r12) ? ' tabindex="0" role="button"' : '') + ' aria-label="' + esc(r.p.nome + " " + ddmm(d.n) + " " + (c.v === "T" ? "trabalha" : "folga")) + '">' + label + '</td>'; });
     if (ui.showHoras){
       r.hours.forEach(function(x, k){ h += '<td class="h' + (k === 0 ? " wk" : "") + (x > M.limite + 1e-6 ? " over" : "") + (x === 0 ? " zero" : "") + '">' + fmtH(x) + '</td>'; });
-      h += '<td class="h">' + r.folgas + '</td>';
     }
+    if (r.r12) h += '<td class="fm wk" title="12x36: plantão dia sim, dia não">' + r.folgas + '</td>';
+    else h += '<td class="fm wk' + (r.faltaFolga ? ' falta' : '') + '" title="' + (r.faltaFolga ? 'Falta ' + (r.minFolgas - r.folgasMes) + ' folga(s): coloque mais uma folga na semana. Mínimo ' + r.minFolgas + ' no mês.' : 'Mínimo ' + r.minFolgas + ' no mês: ok.') + '">' + r.folgasMes + (r.faltaFolga ? ' ⚠ +' + (r.minFolgas - r.folgasMes) : '') + '</td>';
     h += '</tr>';
   });
   h += '</tbody>';
@@ -560,14 +570,16 @@ function renderEscala(){
       if (ui.filtro && ui.filtro !== f) return;
       h += '<tr><td class="nm">' + esc(f) + ' no turno</td>';
       M.cover[f].forEach(function(x, j){ var d = M.days[j]; var wkc = (j === 0 || d.wd === 2) ? " wk" : ""; var closed = d.wd === 1 || M.shut[j]; h += '<td class="' + wkc + (!closed && x === 0 ? " low" : "") + '">' + (closed ? "" : x) + '</td>'; });
-      if (ui.showHoras) h += '<td colspan="' + (M.weeks.length + 1) + '"></td>';
+      if (ui.showHoras) h += '<td colspan="' + M.weeks.length + '"></td>';
+      h += '<td class="wk"></td>';
       h += '</tr>';
     });
     [["Garçom","Garçons de folga (máx. 1)", M.offG],["Cumim","Cumins de folga (máx. 1)", M.offC]].forEach(function(x){
       if (M.funcs.indexOf(x[0]) < 0 || (ui.filtro && ui.filtro !== x[0])) return;
       h += '<tr><td class="nm">' + x[1] + '</td>';
       x[2].forEach(function(n, j){ var d = M.days[j]; var wkc = (j === 0 || d.wd === 2) ? " wk" : ""; h += '<td class="' + wkc + (n > 1 ? " warn" : "") + '">' + (n == null || M.shut[j] ? "" : n) + '</td>'; });
-      if (ui.showHoras) h += '<td colspan="' + (M.weeks.length + 1) + '"></td>';
+      if (ui.showHoras) h += '<td colspan="' + M.weeks.length + '"></td>';
+      h += '<td class="wk"></td>';
       h += '</tr>';
     });
     h += '</tfoot>';
@@ -764,6 +776,7 @@ function renderConfig(){
     '<p><b>Mulheres (CLT art. 386):</b> quem trabalha aos domingos precisa folgar um domingo a cada 15 dias. Marque na aba Equipe e folgas, em "Domingo a cada 15 dias". Nessas semanas, o domingo substitui a folga de terça a sexta.</p><p><b>Garçons e cumins:</b> no máximo 1 de cada de folga no mesmo dia.</p>' +
     '<p><b>12x36 (vigias):</b> plantão de ' + esc(t12().entrada) + ' às ' + esc(t12().saida) + ', dia sim, dia não, inclusive segunda, sábado, domingo e feriado. Fica fora do rodízio 5x2. O limite de ' + M.limite + 'h vale pela média semanal do mês (Decreto 13.173/2026); acima disso, compensação ou hora extra conforme a convenção. Os dois vigias se alternam: quando um trabalha, o outro folga.</p>' +
     '<p><b>Folgas (Portaria MTE 2.041/2026):</b> 2 folgas por semana, cada uma de 24 horas seguidas, de preferência uma no domingo. No máximo 6 dias seguidos de trabalho. Quem trabalha no dia de folga recebe em dobro, a não ser que ganhe outra folga na mesma semana.</p>' +
+    '<p><b>Folgas no mês:</b> mínimo de 9 folgas nos meses de 29, 30 ou 31 dias e de 8 nos meses de 28 dias. Feriado com o restaurante fechado não conta como folga. Quem ficar abaixo aparece em vermelho na coluna "Folgas no mês" da escala: coloque mais uma folga na semana.</p>' +
     '<p><b>Limite:</b> ' + M.limite + 'h por semana de 16/12/2026 a 15/12/2027 (EC 141/2026). A partir de 16/12/2027, 40h.</p>' +
     '<p><b>Turno de 8h24:</b> sem acordo ou convenção coletiva até 15/12/2026, as 42h podem ser feitas em 5 dias de até 8h24, sem adicional sobre os 24 minutos, até 15/12/2027 (liminar do STF nas ADIs 8041 e 8042, de 12/11/2026, ainda sem julgamento final).</p>' +
     '<p><b>Salário-hora (Decreto 13.173/2026):</b> divisor 210 a partir de 16/12/2026 e 200 a partir de 16/12/2027 (antes era 220). Vale para hora extra, adicional noturno e demais valores por hora. Salário mensal não muda.</p>' +
