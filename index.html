@@ -319,9 +319,11 @@ function compute(inicioISO){
   var horas12 = horasDe(t12()), k5 = 0;
   var rows = team.map(function(p, idx){
     var r12 = is12(p), ri = r12 ? -1 : k5++, base12 = toN(p.ini12 || inicio);
-    var folgaW = weeks.map(function(wk){ if (r12) return { auto:"12x36", val:"12x36", ov:false }; var a = autoFolga(ri, wk.i, p); var o = p.folgas && p.folgas[wk.iso]; return { auto:a, val:o || a, ov:!!o }; });
+    var folgaW = weeks.map(function(wk){ if (r12) return { auto:"12x36", val:"12x36", ov:false }; var a = autoFolga(ri, wk.i, p); var o = p.folgas && p.folgas[wk.iso], v = o || a;
+      /* domingo da mulher (a cada 15 dias) não substitui a folga da semana: ela mantém também a folga do rodízio */
+      return { auto:a, val:v, ov:!!o, extra: v === "Dom" ? ROT[mod(ri + offset + (wk.i-1), 4)] : null }; });
     var cells = days.map(function(d){
-      var auto = r12 ? (mod(d.n - base12, 2) === 0 ? "T" : "F") : (d.wd === 1 ? "F" : (folgaW[d.week-1].val === d.dn ? "F" : "T"));
+      var auto = r12 ? (mod(d.n - base12, 2) === 0 ? "T" : "F") : (d.wd === 1 ? "F" : ((folgaW[d.week-1].val === d.dn || folgaW[d.week-1].extra === d.dn) ? "F" : "T"));
       var key = p.id + "|" + d.iso, o = state.trocas[key];
       return { v: o || auto, auto:auto, ov: !!o && o !== auto, cls:[] };
     });
@@ -377,7 +379,8 @@ function compute(inicioISO){
     r.hours = weeks.map(function(wk){ var t = 0; days.forEach(function(d, j){ if (d.week === wk.i && r.cells[j].v === "T") t++; }); return t * ht; });
     r.folgas = r.cells.filter(function(c){ return c.v === "F"; }).length;
     /* folgas de descanso no mês (feriado com o restaurante fechado não conta) */
-    r.folgasMes = r.cells.filter(function(c, j){ return c.v === "F" && !(shut[j] && days[j].wd !== 1); }).length;
+    /* não contam: feriado com o restaurante fechado e o domingo da mulher a cada 15 dias (CLT art. 386) */
+    r.folgasMes = r.cells.filter(function(c, j){ return c.v === "F" && !(shut[j] && days[j].wd !== 1) && !(r.p.dom15 && days[j].wd === 7); }).length;
     r.minFolgas = days.length >= 29 ? 9 : 8;
     r.faltaFolga = !r.r12 && r.folgasMes < r.minFolgas;
     if (r.faltaFolga) alerts.push({ t:"red", s:3, n:start, txt:"<b>" + esc(r.p.nome) + "</b> com " + r.folgasMes + " folga" + (r.folgasMes === 1 ? "" : "s") + " no mês de " + days.length + " dias (" + ddmm(start) + " a " + ddmm(end) + "). O mínimo é " + r.minFolgas + ": coloque mais " + (r.minFolgas - r.folgasMes === 1 ? "uma folga" : (r.minFolgas - r.folgasMes) + " folgas") + " na semana." });
@@ -409,7 +412,7 @@ function compute(inicioISO){
     /* Portaria MTE 2.041/2026: 2 folgas por semana; folga trabalhada é paga em dobro, salvo folga compensatória na mesma semana */
     weeks.forEach(function(wk){
       var nd = 0, nf = 0;
-      days.forEach(function(d, j){ if (d.week === wk.i){ nd++; if (r.cells[j].v === "F") nf++; } });
+      days.forEach(function(d, j){ if (d.week === wk.i){ nd++; if (r.cells[j].v === "F" && !(r.p.dom15 && d.wd === 7)) nf++; } });
       if (nd === 7 && nf < 2) alerts.push({ t:"red", s:3, n:wk.startN, txt:"<b>" + esc(r.p.nome) + "</b> com " + (nf === 1 ? "só 1 folga" : "nenhuma folga") + " na semana " + wk.label + ". A lei exige 2 folgas por semana: dê outra folga na mesma semana ou pague o dia em dobro." });
     });
     /* no máximo 6 dias seguidos de trabalho */
@@ -774,9 +777,9 @@ function renderEquipe(){
       var fw = r.folgaW[k];
       if (ed){
         h += '<td><select id="fg-' + esc(p.id) + '-' + wk.i + '" class="' + (fw.ov && fw.val !== fw.auto ? "ovr" : "") + '" data-act="folga" data-p="' + esc(p.id) + '" data-w="' + wk.iso + '" aria-label="Folga semana ' + wk.i + '">' +
-             '<option value="">Rodízio (' + fw.auto + ')</option>' + (p.dom15 ? ROT.concat(["Dom"]) : ROT).map(function(x){ return '<option value="' + x + '"' + (fw.ov && fw.val === x ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select></td>';
+             '<option value="">Rodízio (' + fw.auto + (fw.auto === "Dom" && fw.extra ? ' + ' + fw.extra : '') + ')</option>' + (p.dom15 ? ROT.concat(["Dom"]) : ROT).map(function(x){ return '<option value="' + x + '"' + (fw.ov && fw.val === x ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select></td>';
       } else {
-        h += '<td>' + (fw.ov && fw.val !== fw.auto ? '<span class="pill F">' + fw.val + '</span>' : fw.val) + '</td>';
+        h += '<td>' + (fw.ov && fw.val !== fw.auto ? '<span class="pill F">' + fw.val + '</span>' : fw.val) + (fw.extra ? ' + ' + fw.extra : '') + '</td>';
       }
     });
     h += '<td>' + (r ? fmtH(r.hours.reduce(function(a,b){ return a+b; }, 0)) : "") + '</td>';
@@ -797,7 +800,7 @@ function renderConfig(){
     '<p><b>Mulheres (CLT art. 386):</b> quem trabalha aos domingos precisa folgar um domingo a cada 15 dias. Marque na aba Equipe e folgas, em "Domingo a cada 15 dias". Nessas semanas, o domingo substitui a folga de terça a sexta.</p><p><b>Garçons e cumins:</b> no máximo 1 de cada de folga no mesmo dia.</p>' +
     '<p><b>12x36 (vigias):</b> plantão de ' + esc(t12().entrada) + ' às ' + esc(t12().saida) + ', dia sim, dia não, inclusive segunda, sábado, domingo e feriado. Fica fora do rodízio 5x2. O limite de ' + M.limite + 'h vale pela média semanal do mês (Decreto 13.173/2026); acima disso, compensação ou hora extra conforme a convenção. Os dois vigias se alternam: quando um trabalha, o outro folga.</p>' +
     '<p><b>Folgas (Portaria MTE 2.041/2026):</b> 2 folgas por semana, cada uma de 24 horas seguidas, de preferência uma no domingo. No máximo 6 dias seguidos de trabalho. Quem trabalha no dia de folga recebe em dobro, a não ser que ganhe outra folga na mesma semana.</p>' +
-    '<p><b>Folgas no mês:</b> mínimo de 9 folgas nos meses de 29, 30 ou 31 dias e de 8 nos meses de 28 dias. Feriado com o restaurante fechado não conta como folga. Quem ficar abaixo aparece em vermelho na coluna "Folgas no mês" da escala: coloque mais uma folga na semana.</p>' +
+    '<p><b>Folgas no mês:</b> mínimo de 9 folgas nos meses de 29, 30 ou 31 dias e de 8 nos meses de 28 dias. Feriado com o restaurante fechado não conta como folga, nem o domingo de folga das mulheres a cada 15 dias (CLT art. 386): na semana desse domingo ela tem também a folga do rodízio. Quem ficar abaixo aparece em vermelho na coluna "Folgas no mês" da escala: coloque mais uma folga na semana.</p>' +
     '<p><b>Limite:</b> ' + M.limite + 'h por semana de 16/12/2026 a 15/12/2027 (EC 141/2026). A partir de 16/12/2027, 40h.</p>' +
     '<p><b>Turno de 8h24:</b> sem acordo ou convenção coletiva até 15/12/2026, as 42h podem ser feitas em 5 dias de até 8h24, sem adicional sobre os 24 minutos, até 15/12/2027 (liminar do STF nas ADIs 8041 e 8042, de 12/11/2026, ainda sem julgamento final).</p>' +
     '<p><b>Salário-hora (Decreto 13.173/2026):</b> divisor 210 a partir de 16/12/2026 e 200 a partir de 16/12/2027 (antes era 220). Vale para hora extra, adicional noturno e demais valores por hora. Salário mensal não muda.</p>' +
