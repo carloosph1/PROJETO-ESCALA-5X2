@@ -19,7 +19,7 @@
   --anil:#23409e;--anil-ink:#ffffff;--anil-soft:#e2e8f8;
   --ochre:#9a6410;--ochre-soft:#fbeed6;
   --red:#b9302a;--red-soft:#fbe1de;--orange:#b85a0c;--orange-soft:#fde6cf;
-  --ok:#2f7a4a;--closed:#f5f5f6;--hatch:#e9e9eb;--dom:#0b7a55;--dom-soft:#d6f3e6;
+  --ok:#2f7a4a;--closed:#f5f5f6;--hatch:#e9e9eb;--dom:#0b7a55;--dom-soft:#d6f3e6;--dom6:#6b3fa0;--dom6-soft:#ece3f7;
   --f-display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -29,13 +29,13 @@
   --anil:#3b5bc4;--anil-ink:#ffffff;--anil-soft:#1e2948;
   --ochre:#e3ad52;--ochre-soft:#3a2b12;
   --red:#ff7b70;--red-soft:#4a1e1b;--orange:#ffa456;--orange-soft:#47290f;
-  --ok:#6fcf8f;--closed:#232325;--hatch:#2d2d30;--dom:#5fd6a8;--dom-soft:#123d2e;color-scheme:dark}}
+  --ok:#6fcf8f;--closed:#232325;--hatch:#2d2d30;--dom:#5fd6a8;--dom-soft:#123d2e;--dom6:#c9a6f5;--dom6-soft:#2e1f45;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141414;--surface:#1d1d1f;--ink:#ececee;--muted:#9c9ca3;--line:#2e2e31;--line-strong:#45454a;
   --anil:#3b5bc4;--anil-ink:#ffffff;--anil-soft:#1e2948;
   --ochre:#e3ad52;--ochre-soft:#3a2b12;
   --red:#ff7b70;--red-soft:#4a1e1b;--orange:#ffa456;--orange-soft:#47290f;
-  --ok:#6fcf8f;--closed:#232325;--hatch:#2d2d30;--dom:#5fd6a8;--dom-soft:#123d2e;color-scheme:dark}
+  --ok:#6fcf8f;--closed:#232325;--hatch:#2d2d30;--dom:#5fd6a8;--dom-soft:#123d2e;--dom6:#c9a6f5;--dom6-soft:#2e1f45;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
 button,input,select{font:inherit;color:inherit}
@@ -75,7 +75,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4vw,38px);l
 .fh-list li b{color:var(--anil);font-size:14px}
 .fh-list li span{font-size:11.5px;color:var(--muted)}
 .fh-list li.warn{background:var(--orange-soft)}.fh-list li.warn b{color:var(--orange)}
-.fh-list li.dom{background:var(--dom-soft)}.fh-list li.dom b{color:var(--dom)}
+.fh-list li.dom{background:var(--dom-soft)}.fh-list li.dom b{color:var(--dom)}.fh-list li.dom6{background:var(--dom6-soft)}.fh-list li.dom6 b{color:var(--dom6)}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:16px}
 .summary>div{background:var(--surface);padding:12px 14px;min-width:0}
 .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -113,6 +113,7 @@ td.c{font-family:var(--f-mono);font-size:11.5px;position:relative;cursor:default
 td.c.T{color:var(--muted)}
 td.c.F{background:var(--anil-soft);color:var(--anil);font-weight:600}
 td.c.F.dom{background:var(--dom-soft);color:var(--dom);box-shadow:inset 0 0 0 1.5px var(--dom)}
+td.c.F.dom6{background:var(--dom6-soft);color:var(--dom6);box-shadow:inset 0 0 0 1.5px var(--dom6)}
 td.c.mon{background:var(--closed);color:var(--muted);font-weight:500}
 td.c.shut{background:var(--closed);color:var(--muted)}
 td.c.ferT{background:color-mix(in srgb,var(--ochre-soft) 45%,transparent)}
@@ -245,7 +246,7 @@ table.list{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-num
   <div class="savebar" id="savebar" hidden></div>
   <div class="toast" id="toast" hidden></div>
 </div>
-<script type="application/json" id="estado">{"inicio":"2026-12-13","limite":42,"ref":"2026-12-15","turno":{"codigo":"T1","descricao":"Turno único","entrada":"08:00","saida":"17:24","intervalo":1},"feriados":[{"data":"2026-12-25","nome":"Natal"},{"data":"2027-01-01","nome":"Confraternização Universal"},{"data":"2027-02-08","nome":"Carnaval (ponto facultativo)"},{"data":"2027-02-09","nome":"Carnaval"},{"data":"2027-03-06","nome":"Data Magna de Pernambuco"},{"data":"2027-03-26","nome":"Sexta-feira Santa"},{"data":"2027-04-21","nome":"Tiradentes"},{"data":"2027-05-01","nome":"Dia do Trabalho"},{"data":"2027-05-27","nome":"Corpus Christi (ponto facultativo)"},{"data":"2027-06-24","nome":"São João"},{"data":"2027-07-16","nome":"N. Sra. do Carmo (Recife)"},{"data":"2027-09-07","nome":"Independência"},{"data":"2027-10-12","nome":"N. Sra. Aparecida"},{"data":"2027-11-02","nome":"Finados"},{"data":"2027-11-15","nome":"Proclamação da República"},{"data":"2027-11-20","nome":"Consciência Negra"},{"data":"2027-12-08","nome":"N. Sra. da Conceição (Recife)"},{"data":"2027-12-25","nome":"Natal"}],"equipe":[{"id":"p01","nome":"Anderson","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Ter"},{"id":"p02","nome":"Arkiles","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Qui"},{"id":"p03","nome":"John","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Qua"},{"id":"p04","nome":"Paulo","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Sex"},{"id":"p05","nome":"Severino","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Ter"},{"id":"p06","nome":"André","funcao":"Cumim","folgas":{"2026-12-29":"Sex"},"fixa":"Qua"},{"id":"p07","nome":"Diógenes","funcao":"Cumim","folgas":{"2026-12-29":"Sex"},"fixa":"Qui"},{"id":"p08","nome":"Weydson","funcao":"Cumim","folgas":{"2026-12-29":"Sex"},"fixa":"Sex"},{"id":"p09","nome":"Ailton","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Ter"},{"id":"p10","nome":"José Aureliano","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Qua"},{"id":"p11","nome":"Katiuscha","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"dom15":"b","fixa":"Qui"},{"id":"p12","nome":"Emerson","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Sex"},{"id":"p13","nome":"Douglas","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Ter"},{"id":"p14","nome":"Firmino","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Qua"},{"id":"p16","nome":"Vinicius","funcao":"Caixa","folgas":{"2026-12-29":"Sex"},"rot":15,"fixa":"Qua"},{"id":"p17","nome":"Herculano","funcao":"Bar","folgas":{"2026-12-29":"Sex"},"rot":16,"fixa":"Qui"},{"id":"p18","nome":"Alisson","funcao":"Copa","folgas":{"2026-12-29":"Sex"},"rot":17,"fixa":"Sex"},{"id":"p21","nome":"Jacinto","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"rot":18,"fixa":"Sex"},{"id":"p19","nome":"Jackson","funcao":"Vigia","folgas":{},"regime":"12x36","ini12":"2026-12-16"},{"id":"p20","nome":"Edmilson","funcao":"Vigia","folgas":{},"regime":"12x36","ini12":"2026-12-17"}],"trocas":{},"atualizado":"2026-12-10T14:15:00.000Z","turno12":{"codigo":"12x36","descricao":"Plantão noturno","entrada":"19:00","saida":"07:00","intervalo":1},"naoJuntos":[["p09","p11"],["p12","p13"]]}</script>
+<script type="application/json" id="estado">{"inicio":"2026-12-13","limite":42,"ref":"2026-12-15","turno":{"codigo":"T1","descricao":"Turno único","entrada":"08:00","saida":"17:24","intervalo":1},"feriados":[{"data":"2026-12-25","nome":"Natal"},{"data":"2027-01-01","nome":"Confraternização Universal"},{"data":"2027-02-08","nome":"Carnaval (ponto facultativo)"},{"data":"2027-02-09","nome":"Carnaval"},{"data":"2027-03-06","nome":"Data Magna de Pernambuco"},{"data":"2027-03-26","nome":"Sexta-feira Santa"},{"data":"2027-04-21","nome":"Tiradentes"},{"data":"2027-05-01","nome":"Dia do Trabalho"},{"data":"2027-05-27","nome":"Corpus Christi (ponto facultativo)"},{"data":"2027-06-24","nome":"São João"},{"data":"2027-07-16","nome":"N. Sra. do Carmo (Recife)"},{"data":"2027-09-07","nome":"Independência"},{"data":"2027-10-12","nome":"N. Sra. Aparecida"},{"data":"2027-11-02","nome":"Finados"},{"data":"2027-11-15","nome":"Proclamação da República"},{"data":"2027-11-20","nome":"Consciência Negra"},{"data":"2027-12-08","nome":"N. Sra. da Conceição (Recife)"},{"data":"2027-12-25","nome":"Natal"}],"equipe":[{"id":"p01","nome":"Anderson","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Ter"},{"id":"p02","nome":"Arkiles","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Qui"},{"id":"p03","nome":"John","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Qua","dom6":"2026-12-06"},{"id":"p04","nome":"Paulo","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Sex","dom6":"2026-12-06"},{"id":"p05","nome":"Severino","funcao":"Garçom","folgas":{"2026-12-29":"Sex"},"fixa":"Ter","dom6":"2026-12-27"},{"id":"p06","nome":"André","funcao":"Cumim","folgas":{"2026-12-29":"Sex"},"fixa":"Qua"},{"id":"p07","nome":"Diógenes","funcao":"Cumim","folgas":{"2026-12-29":"Sex"},"fixa":"Qui","dom6":"2026-12-20"},{"id":"p08","nome":"Weydson","funcao":"Cumim","folgas":{"2026-12-29":"Sex"},"fixa":"Sex"},{"id":"p09","nome":"Ailton","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Ter","dom6":"2026-12-20"},{"id":"p10","nome":"José Aureliano","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Qua","dom6":"2026-12-13"},{"id":"p11","nome":"Katiuscha","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"dom15":"b","fixa":"Qui"},{"id":"p12","nome":"Emerson","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Sex"},{"id":"p13","nome":"Douglas","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Ter","dom6":"2026-12-20"},{"id":"p14","nome":"Firmino","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"fixa":"Qua","dom6":"2026-12-20"},{"id":"p16","nome":"Vinicius","funcao":"Caixa","folgas":{"2026-12-29":"Sex"},"rot":15,"fixa":"Qua"},{"id":"p17","nome":"Herculano","funcao":"Bar","folgas":{"2026-12-29":"Sex"},"rot":16,"fixa":"Qui","dom6":"2026-12-06"},{"id":"p18","nome":"Alisson","funcao":"Copa","folgas":{"2026-12-29":"Sex"},"rot":17,"fixa":"Sex"},{"id":"p21","nome":"Jacinto","funcao":"Cozinha","folgas":{"2026-12-29":"Sex"},"rot":18,"fixa":"Sex"},{"id":"p19","nome":"Jackson","funcao":"Vigia","folgas":{},"regime":"12x36","ini12":"2026-12-16"},{"id":"p20","nome":"Edmilson","funcao":"Vigia","folgas":{},"regime":"12x36","ini12":"2026-12-17"}],"trocas":{},"atualizado":"2026-12-10T14:20:00.000Z","turno12":{"codigo":"12x36","descricao":"Plantão noturno","entrada":"19:00","saida":"07:00","intervalo":1},"naoJuntos":[["p09","p11"],["p12","p13"]]}</script>
 <script data-src>
 (function(){
 "use strict";
@@ -256,6 +257,8 @@ var RESET = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);p
 var FUNCOES = ["Garçom","Cumim","Cozinha","Caixa","Bar","Copa","Vigia"];
 var T12_PADRAO = { codigo:"12x36", descricao:"Plantão noturno", entrada:"19:00", saida:"07:00", intervalo:1 };
 function is12(p){ return !!p && p.regime === "12x36"; }
+/* homens: domingo de folga a cada 6 semanas (CCT SINTRAH/PE, cl. 23ª, § 3º), a partir da data em p.dom6 */
+function dom6(p, d){ return !!p && !!p.dom6 && d.wd === 7 && mod(d.n - toN(p.dom6), 42) === 0; }
 function t12(){ if (!state.turno12) state.turno12 = JSON.parse(JSON.stringify(T12_PADRAO)); return state.turno12; }
 function turnoDe(p){ return is12(p) ? t12() : state.turno; }
 function horasDe(t){ var h = hm(t.saida) - hm(t.entrada); if (h <= 0) h += 24; return Math.round((h - (+t.intervalo||0)) * 100) / 100; }
@@ -323,7 +326,7 @@ function compute(inicioISO){
       /* domingo da mulher (a cada 15 dias) não substitui a folga da semana: ela mantém também a folga do rodízio */
       return { auto:a, val:v, ov:!!o, extra: v === "Dom" ? (p.fixa || ROT[mod(ri + offset + (wk.i-1), 4)]) : null }; });
     var cells = days.map(function(d){
-      var auto = r12 ? (mod(d.n - base12, 2) === 0 ? "T" : "F") : (d.wd === 1 ? "F" : ((folgaW[d.week-1].val === d.dn || folgaW[d.week-1].extra === d.dn) ? "F" : "T"));
+      var auto = r12 ? (mod(d.n - base12, 2) === 0 ? "T" : "F") : (d.wd === 1 ? "F" : ((folgaW[d.week-1].val === d.dn || folgaW[d.week-1].extra === d.dn || dom6(p, d)) ? "F" : "T"));
       var key = p.id + "|" + d.iso, o = state.trocas[key];
       return { v: o || auto, auto:auto, ov: !!o && o !== auto, cls:[] };
     });
@@ -347,10 +350,11 @@ function compute(inicioISO){
       if (cell.v === "F" && d.wd !== 1 && !shut[j]){ if (r.p.funcao === "Garçom") g.push(r); if (r.p.funcao === "Cumim") c.push(r); }
       if (d.wd === 1) cell.cls.push("mon");
       else if (shut[j]) cell.cls.push("shut");
-      if (cell.v === "F" && (d.wd === 6 || (d.wd === 7 && !r.p.dom15))){ cell.cls.push("bad"); alerts.push({ t:"red", s:3, n:d.n, txt:"<b>" + esc(r.p.nome) + "</b> de folga no " + DIAS_LONGO[d.dn].toLowerCase() + " " + ddmm(d.n) + ". Sábado e domingo ninguém folga." }); }
+      if (cell.v === "F" && (d.wd === 6 || (d.wd === 7 && !r.p.dom15 && !dom6(r.p, d)))){ cell.cls.push("bad"); alerts.push({ t:"red", s:3, n:d.n, txt:"<b>" + esc(r.p.nome) + "</b> de folga no " + DIAS_LONGO[d.dn].toLowerCase() + " " + ddmm(d.n) + ". Sábado e domingo ninguém folga." }); }
       if (cell.v === "T" && d.wd === 1){ alerts.push({ t:"red", s:3, n:d.n, txt:"<b>" + esc(r.p.nome) + "</b> escalado na segunda " + ddmm(d.n) + ", dia em que o restaurante fecha." }); }
       if (cell.v === "T" && d.fer) cell.cls.push("ferT");
       if (cell.v === "F" && d.wd === 7 && r.p.dom15) cell.cls.push("dom");
+      if (cell.v === "F" && dom6(r.p, d)) cell.cls.push("dom6");
       if (cell.ov) cell.cls.push("ov");
     });
     offG.push(d.wd === 1 ? null : g.length); offC.push(d.wd === 1 ? null : c.length);
@@ -387,7 +391,7 @@ function compute(inicioISO){
     r.folgas = r.cells.filter(function(c){ return c.v === "F"; }).length;
     /* folgas de descanso no mês (feriado com o restaurante fechado não conta) */
     /* não contam: feriado com o restaurante fechado e o domingo da mulher a cada 15 dias (CLT art. 386) */
-    r.folgasMes = r.cells.filter(function(c, j){ return c.v === "F" && !(shut[j] && days[j].wd !== 1) && !(r.p.dom15 && days[j].wd === 7); }).length;
+    r.folgasMes = r.cells.filter(function(c, j){ return c.v === "F" && !(shut[j] && days[j].wd !== 1) && !(r.p.dom15 && days[j].wd === 7) && !dom6(r.p, days[j]); }).length;
     r.minFolgas = days.length >= 29 ? 9 : 8;
     r.faltaFolga = !r.r12 && r.folgasMes < r.minFolgas;
     if (r.faltaFolga) alerts.push({ t:"red", s:3, n:start, txt:"<b>" + esc(r.p.nome) + "</b> com " + r.folgasMes + " folga" + (r.folgasMes === 1 ? "" : "s") + " no mês de " + days.length + " dias (" + ddmm(start) + " a " + ddmm(end) + "). O mínimo é " + r.minFolgas + ": coloque mais " + (r.minFolgas - r.folgasMes === 1 ? "uma folga" : (r.minFolgas - r.folgasMes) + " folgas") + " na semana." });
@@ -419,7 +423,7 @@ function compute(inicioISO){
     /* Portaria MTE 2.041/2026: 2 folgas por semana; folga trabalhada é paga em dobro, salvo folga compensatória na mesma semana */
     weeks.forEach(function(wk){
       var nd = 0, nf = 0;
-      days.forEach(function(d, j){ if (d.week === wk.i){ nd++; if (r.cells[j].v === "F" && !(r.p.dom15 && d.wd === 7)) nf++; } });
+      days.forEach(function(d, j){ if (d.week === wk.i){ nd++; if (r.cells[j].v === "F" && !(r.p.dom15 && d.wd === 7) && !dom6(r.p, d)) nf++; } });
       if (nd === 7 && nf < 2) alerts.push({ t:"red", s:3, n:wk.startN, txt:"<b>" + esc(r.p.nome) + "</b> com " + (nf === 1 ? "só 1 folga" : "nenhuma folga") + " na semana " + wk.label + ". A lei exige 2 folgas por semana: dê outra folga na mesma semana ou pague o dia em dobro." });
     });
     /* no máximo 6 dias seguidos de trabalho */
@@ -500,7 +504,7 @@ function folgasDoDia(iso){
   var r5 = mm.rows.filter(function(r){ return !r.r12; });
   return { d:d, iso:iso, fora: ini !== state.inicio, mon: d.wd === 1, shut: mm.shut[j], total: r5.length,
     plantao: mm.rows.filter(function(r){ return r.r12 && r.cells[j].v === "T"; }).map(function(r){ return r.p.nome; }),
-    off: r5.filter(function(r){ return r.cells[j].v === "F"; }).map(function(r){ var c = r.cells[j].cls; return { nome:r.p.nome, funcao:r.p.funcao, alerta: c.indexOf("bad") >= 0 || c.indexOf("clash") >= 0, troca: c.indexOf("ov") >= 0, dom: c.indexOf("dom") >= 0 }; }) };
+    off: r5.filter(function(r){ return r.cells[j].v === "F"; }).map(function(r){ var c = r.cells[j].cls; return { nome:r.p.nome, funcao:r.p.funcao, alerta: c.indexOf("bad") >= 0 || c.indexOf("clash") >= 0, troca: c.indexOf("ov") >= 0, dom6: c.indexOf("dom6") >= 0, dom: c.indexOf("dom") >= 0 }; }) };
 }
 function blocoFolga(info, rotulo){
   var pl = info.plantao && info.plantao.length ? ' <span class="muted">Plantão 12x36 (' + esc(t12().entrada) + '–' + esc(t12().saida) + '): ' + info.plantao.map(esc).join(", ") + '.</span>' : '';
@@ -512,7 +516,7 @@ function blocoFolga(info, rotulo){
   var dup = {}; info.off.forEach(function(o){ if (o.funcao === "Garçom" || o.funcao === "Cumim") dup[o.funcao] = (dup[o.funcao]||0) + 1; });
   var avis = Object.keys(dup).filter(function(f){ return dup[f] > 1; }).map(function(f){ return dup[f] + ' ' + (f === "Garçom" ? "garçons" : "cumins") + ' de folga juntos'; });
   return tit + '<p class="fh-msg"><b>' + info.off.length + ' de folga</b>, ' + (info.total - info.off.length) + ' no turno ' + esc(state.turno.codigo) + ' (' + state.turno.entrada + '–' + state.turno.saida + ').' + (avis.length ? ' <span class="fh-warn">Atenção: ' + avis.join(" e ") + '.</span>' : '') + pl + '</p>' +
-    '<ul class="fh-list">' + info.off.map(function(o){ return '<li class="' + (o.alerta ? "warn" : (o.dom ? "dom" : "")) + '"><b>' + esc(o.nome) + '</b><span>' + esc(o.funcao) + (o.dom ? " · domingo (CLT)" : "") + (o.troca ? " · troca" : "") + '</span></li>'; }).join("") + '</ul>';
+    '<ul class="fh-list">' + info.off.map(function(o){ return '<li class="' + (o.alerta ? "warn" : (o.dom6 ? "dom6" : (o.dom ? "dom" : ""))) + '"><b>' + esc(o.nome) + '</b><span>' + esc(o.funcao) + (o.dom6 ? " · domingo (6 semanas)" : (o.dom ? " · domingo (CLT)" : "")) + (o.troca ? " · troca" : "") + '</span></li>'; }).join("") + '</ul>';
 }
 function renderFolgasHoje(){
   var el = document.getElementById("folgasHoje"); if (!el) return;
@@ -556,7 +560,7 @@ function renderEscala(){
        '<button class="chip" id="tgCob" aria-pressed="' + !!ui.showCob + '">Cobertura</button>' +
        '<button class="chip' + (nGrave ? " danger" : (nAl ? " warn" : "")) + '" id="tgAl" aria-pressed="' + !!ui.showAl + '">Alertas' + (nAl ? ' <b>' + nAl + '</b>' : '') + '</button>' +
        '<button class="chip" id="tgPdf" aria-pressed="' + !!ui.showPdf + '">Imprimir (PDF)</button></span>' +
-       '<span class="legend"><span><i class="sw swx" style="background:var(--anil-soft);color:var(--anil)">F</i>Folga</span>' + (M.rows.some(function(r){ return r.p.dom15; }) ? '<span><i class="sw swx" style="background:var(--dom-soft);color:var(--dom);border-color:var(--dom)">F</i>Domingo (CLT, mulheres)</span>' : '') + (M.rows.some(function(r){ return r.r12; }) ? '<span><i class="sw swx" style="color:var(--anil)">12</i>Plantão 12x36 (' + esc(t12().entrada) + '–' + esc(t12().saida) + ')</span>' : '') + '<span><i class="sw swx" style="background:var(--closed)">X</i>Fechado</span><span><i class="sw" style="background:var(--ochre-soft)"></i>Feriado</span><span class="muted">Em branco: trabalha ' + esc(state.turno.codigo) + ' (' + state.turno.entrada + '–' + state.turno.saida + ')</span></span></div>';
+       '<span class="legend"><span><i class="sw swx" style="background:var(--anil-soft);color:var(--anil)">F</i>Folga</span>' + (M.rows.some(function(r){ return r.p.dom15; }) ? '<span><i class="sw swx" style="background:var(--dom-soft);color:var(--dom);border-color:var(--dom)">F</i>Domingo (CLT, mulheres)</span>' : '') + (M.rows.some(function(r){ return r.p.dom6; }) ? '<span><i class="sw swx" style="background:var(--dom6-soft);color:var(--dom6);border-color:var(--dom6)">F</i>Domingo (homens, 6 em 6 semanas)</span>' : '') + (M.rows.some(function(r){ return r.r12; }) ? '<span><i class="sw swx" style="color:var(--anil)">12</i>Plantão 12x36 (' + esc(t12().entrada) + '–' + esc(t12().saida) + ')</span>' : '') + '<span><i class="sw swx" style="background:var(--closed)">X</i>Fechado</span><span><i class="sw" style="background:var(--ochre-soft)"></i>Feriado</span><span class="muted">Em branco: trabalha ' + esc(state.turno.codigo) + ' (' + state.turno.entrada + '–' + state.turno.saida + ')</span></span></div>';
   if (ui.showPdf){
     initPdfRange();
     h += '<div class="alertbox pdfbox"><b>Escala para o quadro de avisos</b>' +
@@ -680,7 +684,8 @@ function gerarPdf(){
         if (x.d.wd === 1 || x.shut){ dt.cell.styles.fillColor = [238,238,240]; dt.cell.styles.textColor = [120,120,126]; return; }
         if (c && c.v === "F"){
           dt.cell.styles.fontStyle = "bold";
-          if (c.cls.indexOf("dom") >= 0){ dt.cell.styles.fillColor = [214,243,230]; dt.cell.styles.textColor = [11,122,85]; }
+          if (c.cls.indexOf("dom6") >= 0){ dt.cell.styles.fillColor = [236,227,247]; dt.cell.styles.textColor = [107,63,160]; }
+          else if (c.cls.indexOf("dom") >= 0){ dt.cell.styles.fillColor = [214,243,230]; dt.cell.styles.textColor = [11,122,85]; }
           else { dt.cell.styles.fillColor = [226,232,248]; dt.cell.styles.textColor = [35,64,158]; }
         } else if (x.d.fer){ dt.cell.styles.fillColor = [253,247,236]; }
       }
@@ -745,7 +750,7 @@ function renderEquipe(){
   var v = document.getElementById("view-equipe"), ed = ui.editing;
   var h = '';
   h += '<p class="hint" style="margin:0 0 12px">Além da segunda, cada um tem uma folga fixa de terça a sexta (coluna "Folga fixa"). Quem estiver em "Rodízio" alterna Ter → Qua → Qui → Sex. ' + (ed ? 'Nas colunas das semanas dá para trocar o dia só daquela semana; a caixa fica azul quando foge do dia fixo.' : 'Dias em azul são trocas só daquela semana.') + ' Para as mulheres marcadas em "Domingo a cada 15 dias" (CLT art. 386), na semana alternada ela folga também o domingo.</p>';
-  h += '<div class="gridbox"><table class="list"><thead><tr><th>Nº</th><th>Nome</th><th>Função</th><th title="Dia fixo de terça a sexta, além da segunda">Folga fixa</th><th>Turno</th><th title="CLT art. 386">Domingo a cada 15 dias</th>';
+  h += '<div class="gridbox"><table class="list"><thead><tr><th>Nº</th><th>Nome</th><th>Função</th><th title="Dia fixo de terça a sexta, além da segunda">Folga fixa</th><th>Turno</th><th title="Mulheres: a cada 15 dias (CLT art. 386). Homens: a cada 6 semanas (CCT, cl. 23ª)">Domingo de folga</th>';
   M.weeks.forEach(function(wk){ h += '<th>Folga S' + wk.i + '<br><small>' + wk.label + '</small></th>'; });
   h += '<th>Horas no mês</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>';
   var byId = {}; M.rows.forEach(function(r){ byId[r.p.id] = r; });
@@ -777,9 +782,11 @@ function renderEquipe(){
       h += '<td><select id="d15-' + esc(p.id) + '" data-act="dom15" data-p="' + esc(p.id) + '" aria-label="Domingo de folga a cada 15 dias">' +
            '<option value=""' + (!p.dom15 ? " selected" : "") + '>Não</option>' +
            '<option value="a"' + (p.dom15 === "a" ? " selected" : "") + '>Sim: ' + domLbl("a") + '</option>' +
-           '<option value="b"' + (p.dom15 === "b" ? " selected" : "") + '>Sim: ' + domLbl("b") + '</option></select></td>';
+           '<option value="b"' + (p.dom15 === "b" ? " selected" : "") + '>Sim: ' + domLbl("b") + '</option></select>' +
+           (p.dom15 ? '' : ' <label style="font-size:11px">ou 6 em 6 semanas a partir de <input type="date" id="d6-' + esc(p.id) + '" data-act="dom6" data-p="' + esc(p.id) + '" value="' + esc(p.dom6 || "") + '"></label>') + '</td>';
     } else {
-      h += '<td>' + (p.dom15 ? '<span class="pill F">Sim</span> <small>' + domLbl(p.dom15) + '</small>' : '<span class="muted">Não</span>') + '</td>';
+      var d6 = p.dom6 ? M.days.filter(function(d){ return dom6(p, d); }).map(function(d){ return ddmm(d.n); }) : [];
+      h += '<td>' + (p.dom15 ? '<span class="pill F">Sim</span> <small>' + domLbl(p.dom15) + '</small>' : (p.dom6 ? '<span class="pill" style="background:var(--dom6-soft);color:var(--dom6)">6 em 6 semanas</span> <small>' + (d6.length ? d6.join(", ") : "nenhum neste mês") + '</small>' : '<span class="muted">Não</span>')) + '</td>';
     }
     M.weeks.forEach(function(wk, k){
       if (!r){ h += '<td></td>'; return; }
@@ -807,7 +814,7 @@ function renderConfig(){
   var h = '<div class="stack"><div class="panel"><h2>Regras da escala</h2><div class="rules" style="margin:0;padding:0;border:0">' +
     '<p><b>5x2:</b> segunda é folga fixa (restaurante fechado) e cada um tem mais 1 folga fixa entre terça e sexta (coluna "Folga fixa" da aba Equipe e folgas). Quem não tiver dia fixo segue o rodízio.</p>' +
     '<p><b>Fim de semana:</b> sábado e domingo ninguém folga, exceto o domingo das mulheres abaixo.</p>' +
-    '<p><b>Mulheres (CLT art. 386):</b> quem trabalha aos domingos precisa folgar um domingo a cada 15 dias. Marque na aba Equipe e folgas, em "Domingo a cada 15 dias". Nessas semanas, ela folga o domingo e mantém a folga fixa de terça a sexta.</p><p><b>Garçons e cumins:</b> no máximo 1 de cada de folga no mesmo dia.</p>' +
+    '<p><b>Mulheres (CLT art. 386):</b> quem trabalha aos domingos precisa folgar um domingo a cada 15 dias. Marque na aba Equipe e folgas, em "Domingo a cada 15 dias". Nessas semanas, ela folga o domingo e mantém a folga fixa de terça a sexta.</p><p><b>Homens (CCT SINTRAH/PE, cl. 23ª, § 3º):</b> um domingo de folga a cada 6 semanas, a partir da data marcada na aba Equipe e folgas. Aparece em roxo na escala e não entra na conta das folgas do mês.</p><p><b>Garçons e cumins:</b> no máximo 1 de cada de folga no mesmo dia.</p>' +
     '<p><b>12x36 (vigias):</b> plantão de ' + esc(t12().entrada) + ' às ' + esc(t12().saida) + ', dia sim, dia não, inclusive segunda, sábado, domingo e feriado. Fica fora do rodízio 5x2. O limite de ' + M.limite + 'h vale pela média semanal do mês (Decreto 13.173/2026); acima disso, compensação ou hora extra conforme a convenção. Os dois vigias se alternam: quando um trabalha, o outro folga.</p>' +
     '<p><b>Folgas (Portaria MTE 2.041/2026):</b> 2 folgas por semana, cada uma de 24 horas seguidas, de preferência uma no domingo. No máximo 6 dias seguidos de trabalho. Quem trabalha no dia de folga recebe em dobro, a não ser que ganhe outra folga na mesma semana.</p>' +
     '<p><b>Folgas no mês:</b> mínimo de 9 folgas nos meses de 29, 30 ou 31 dias e de 8 nos meses de 28 dias. Feriado com o restaurante fechado não conta como folga, nem o domingo de folga das mulheres a cada 15 dias (CLT art. 386): na semana desse domingo ela tem também a folga do rodízio. Quem ficar abaixo aparece em vermelho na coluna "Folgas no mês" da escala: coloque mais uma folga na semana.</p>' +
@@ -981,6 +988,7 @@ document.addEventListener("change", function(e){
   else if (t.dataset.act === "regime"){ if (t.value === "12x36"){ p.regime = "12x36"; p.ini12 = p.ini12 || state.inicio; delete p.dom15; t12(); } else { delete p.regime; delete p.ini12; } render(); }
   else if (t.dataset.act === "ini12"){ p.ini12 = t.value; render(); }
   else if (t.dataset.act === "dom15"){ if (t.value) p.dom15 = t.value; else delete p.dom15; render(); }
+  else if (t.dataset.act === "dom6"){ if (t.value){ if (new Date(t.value + "T12:00:00").getDay() !== 0){ toast("Escolha um domingo."); render(); return; } p.dom6 = t.value; } else delete p.dom6; render(); }
   else if (t.dataset.act === "folga"){ p.folgas = p.folgas || {}; if (t.value) p.folgas[t.dataset.w] = t.value; else delete p.folgas[t.dataset.w]; render(); }
 });
 window.addEventListener("beforeunload", function(e){ if (ui.editing && dirty() && !ui.saving){ e.preventDefault(); e.returnValue = ""; } });
