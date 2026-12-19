@@ -112,6 +112,12 @@ table.grid{border-collapse:separate;border-spacing:0;font-variant-numeric:tabula
 td.c{font-family:var(--f-mono);font-size:11.5px;position:relative;cursor:default}
 td.c.T{color:var(--muted)}
 td.c.F{background:var(--anil-soft);color:var(--anil);font-weight:600}
+.pend-bg{position:fixed;inset:0;background:rgba(15,20,40,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.pend-box{background:var(--card,#fff);color:var(--ink,#111);max-width:560px;width:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:20px 22px;border-top:6px solid #c62828;max-height:85vh;display:flex;flex-direction:column}
+.pend-box h3{margin:0 0 6px;font-size:17px;color:#c62828}
+.pend-box p{margin:0 0 10px;font-size:13px}
+.pend-box ul{margin:0 0 14px;padding-left:18px;overflow:auto;font-size:13px;line-height:1.5}
+.pend-box .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 td.c.V{background:#fff1d6;color:#9a5b00;font-weight:700;font-size:9px;letter-spacing:.02em}
 td.c.F.dom{background:var(--dom-soft);color:var(--dom);box-shadow:inset 0 0 0 1.5px var(--dom)}
 td.c.F.dom6{background:var(--dom6-soft);color:var(--dom6);box-shadow:inset 0 0 0 1.5px var(--dom6)}
@@ -898,6 +904,34 @@ function toast(msg){ var t = document.getElementById("toast"); t.textContent = m
 
 /* ---------- ações ---------- */
 function person(id){ for (var i = 0; i < state.equipe.length; i++) if (state.equipe[i].id === id) return state.equipe[i]; return null; }
+/* pendências de folga do mês atual (avisa antes de trocar de mês) */
+function pendenciasMes(){
+  var L = [];
+  M.rows.forEach(function(r){
+    if (r.r12) return;
+    if (r.faltaFolga){ var f = r.minFolgas - r.folgasMes; L.push("<b>" + esc(r.p.nome) + "</b>: falta" + (f > 1 ? "m " + f + " folgas" : " 1 folga") + " no mês (" + r.folgasMes + " de " + r.minFolgas + ")"); }
+    (r.ferPend || []).forEach(function(x){ L.push("<b>" + esc(r.p.nome) + "</b>: folga do feriado " + ddmm(x.n) + " (" + esc(x.nome) + ") até " + ddmm(x.ate) + " ou pagar em dobro"); });
+  });
+  M.alerts.forEach(function(a){ if (/folga na semana|nenhuma folga na semana/.test(a.txt)) L.push(a.txt.replace(/ A lei exige.*$/, "")); });
+  return L;
+}
+function confirmarTrocaMes(acao, cancelar){
+  var L = pendenciasMes();
+  if (!L.length){ acao(); return; }
+  var max = 15, box = document.createElement("div");
+  box.className = "pend-bg";
+  box.innerHTML = '<div class="pend-box" role="alertdialog" aria-modal="true" aria-labelledby="pendT"><h3 id="pendT">Ainda há folgas pendentes neste mês</h3>' +
+    '<p>Escala de ' + ddmmyyyy(M.start) + ' a ' + ddmmyyyy(M.end) + ': ' + L.length + ' pendência' + (L.length > 1 ? 's' : '') + '. Resolva antes de trocar o mês ou pague em dobro.</p>' +
+    '<ul>' + L.slice(0, max).map(function(x){ return '<li>' + x + '</li>'; }).join("") + (L.length > max ? '<li>… e mais ' + (L.length - max) + ' (veja em Alertas)</li>' : '') + '</ul>' +
+    '<div class="acts"><button class="btn" id="pendFicar">Ficar neste mês</button><button class="btn primary" id="pendTrocar" style="background:#c62828;border-color:#c62828;color:#fff">Trocar mesmo assim</button></div></div>';
+  document.body.appendChild(box);
+  function fechar(){ document.removeEventListener("keydown", tecla); box.remove(); }
+  function tecla(e){ if (e.key === "Escape"){ fechar(); if (cancelar) cancelar(); } }
+  document.addEventListener("keydown", tecla);
+  box.querySelector("#pendFicar").onclick = function(){ fechar(); if (cancelar) cancelar(); };
+  box.querySelector("#pendTrocar").onclick = function(){ fechar(); acao(); };
+  box.querySelector("#pendFicar").focus();
+}
 function toggleCell(pid, iso){
   var r = M.rows.filter(function(x){ return x.p.id === pid; })[0]; if (!r) return;
   var j = indexDia(iso); if (j < 0 || (M.days[j].wd === 1 && !r.r12)) return;
@@ -955,7 +989,7 @@ document.addEventListener("click", function(e){
     case "diaNext": ui.dia = M.days[Math.min(M.days.length-1, indexDia(ui.dia)+1)].iso; renderDia(); return;
     case "diaHoje": ui.dia = hoje(); renderDia(); return;
     case "btnAdd": state.equipe.push({ id:"p" + Date.now().toString(36), nome:"", funcao:"Garçom", folgas:{} }); render(); var ins = document.querySelectorAll('#view-equipe input[data-act="nome"]'); if (ins.length) ins[ins.length-1].focus(); return;
-    case "mesAnt": case "mesProx": state.inicio = toISO(edate(state.inicio, t.id === "mesProx" ? 1 : -1)); ui.dia = null; render(); toast("Escala de " + ddmmyyyy(M.start) + " a " + ddmmyyyy(M.end) + ". Salve para valer."); return;
+    case "mesAnt": case "mesProx": var dir = t.id === "mesProx" ? 1 : -1; confirmarTrocaMes(function(){ state.inicio = toISO(edate(state.inicio, dir)); ui.dia = null; render(); toast("Escala de " + ddmmyyyy(M.start) + " a " + ddmmyyyy(M.end) + ". Salve para valer."); }); return;
     case "limparTrocas": Object.keys(state.trocas).forEach(function(k){ var n = toN(k.split("|")[1]); if (n >= M.start && n <= M.end) delete state.trocas[k]; }); render(); toast("Trocas manuais do período removidas."); return;
     case "ferAdd": state.feriados.push({ data:"", nome:"" }); render(); return;
     case "njAdd": var a1 = document.getElementById("nj1").value, a2 = document.getElementById("nj2").value;
@@ -991,7 +1025,7 @@ document.addEventListener("change", function(e){
   if (t.id === "pdfDe" && t.value){ ui.pdfDe = t.value; if (ui.pdfAte < ui.pdfDe) ui.pdfAte = toISO(toN(t.value) + 6); renderEscala(); return; }
   if (t.id === "pdfAte" && t.value){ ui.pdfAte = t.value; return; }
   if (!ui.editing) return;
-  if (t.id === "cfgInicio" && t.value){ state.inicio = t.value; ui.dia = null; render(); return; }
+  if (t.id === "cfgInicio" && t.value){ var nv = t.value; confirmarTrocaMes(function(){ state.inicio = nv; ui.dia = null; render(); }, function(){ render(); }); return; }
   if (t.id === "cfgLimite"){ state.limite = +t.value || 42; render(); return; }
   if (t.dataset.turno12){ t12()[t.dataset.turno12] = t.dataset.turno12 === "intervalo" ? (+t.value || 0) : t.value; render(); return; }
   if (t.dataset.turno){ state.turno[t.dataset.turno] = t.dataset.turno === "intervalo" ? (+t.value || 0) : t.value; render(); return; }
